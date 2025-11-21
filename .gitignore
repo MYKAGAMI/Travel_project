@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+pip-wheel-metadata/
+
+# Environments
+.env
+.venv/
+venv/
+env/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Builds / logs
+dist/
+build/
+*.log
+
+# Local data/cache
+.pytest_cache/
+.ruff_cache/
+*.sqlite3
+app.db
+
+# Large/model/data artifacts
+*.pth
+*.pt
+*.bin
+*.ckpt
+*.h5
+*.zip
+*.tar
+*.tar.gz
+i-491-e-explainable-visual-question-answering.zip
+data/
+
+# Local scripts/notebooks you don't want in repo
+train.ipynb
+todo-app/
+feng.py

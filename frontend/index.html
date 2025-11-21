@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TrainTrip AI | 日本の電車旅プランナー</title>
+  <script>
+    tailwind = { config: {} };
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', '"Hiragino Sans"', '"Yu Gothic"', 'sans-serif'],
+          },
+          colors: {
+            brand: '#6EE7B7',
+            'brand-deep': '#0EA5E9',
+          },
+        },
+      },
+    };
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    [data-animate] {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    [data-animate].in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .hover-lift {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .hover-lift:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+      border-color: rgba(124, 247, 197, 0.4);
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(124,247,197,0.2); }
+      50% { box-shadow: 0 0 0 12px rgba(124,247,197,0); }
+    }
+    .cta-glow {
+      animation: pulseGlow 3s infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100">
+  <div class="absolute inset-0 -z-10">
+    <div class="pointer-events-none absolute inset-0 opacity-70">
+      <div class="absolute left-[10%] top-[8%] h-56 w-56 rounded-full bg-brand/30 blur-3xl"></div>
+      <div class="absolute right-[8%] top-[16%] h-72 w-72 rounded-full bg-brand-deep/30 blur-3xl"></div>
+      <div class="absolute left-[30%] bottom-[12%] h-64 w-64 rounded-full bg-indigo-500/25 blur-3xl"></div>
+    </div>
+  </div>
+  <header class="sticky top-0 z-20 backdrop-blur border-b border-white/5 bg-slate-950/70">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:px-6">
+      <a href="#hero" class="flex items-center gap-2">
+        <span class="h-9 w-9 rounded-2xl bg-gradient-to-br from-brand to-brand-deep text-slate-950 grid place-items-center font-bold">T</span>
+        <div>
+          <div id="brand-tagline" class="text-sm text-slate-300">電車旅プランナー</div>
+          <div id="brand-name" class="text-lg font-semibold text-white">TrainTrip AI</div>
+        </div>
+      </a>
+      <nav class="hidden items-center gap-4 text-sm text-slate-200 md:flex">
+        <a id="nav-features" href="#features" class="hover:text-white transition">特徴</a>
+        <a id="nav-how" href="#how" class="hover:text-white transition">使い方</a>
+        <a id="nav-testimonials" href="#testimonials" class="hover:text-white transition">ユーザーの声</a>
+        <a id="nav-faq" href="#faq" class="hover:text-white transition">よくある質問</a>
+        <a id="nav-mytrips" href="#my-trips" class="hover:text-white transition">マイ旅程</a>
+        <select id="lang-select" class="rounded-full bg-slate-900 border border-white/20 px-3 py-2 text-xs text-white">
+          <option value="ja">日本語</option>
+          <option value="en">English</option>
+          <option value="zh">中文</option>
+        </select>
+        <button id="nav-cta" data-focus-input class="rounded-full bg-white text-slate-900 px-4 py-2 font-semibold shadow-md shadow-brand/30 hover:-translate-y-0.5 transition">AIに旅程を作ってもらう</button>
+        <div class="flex items-center gap-2">
+          <button id="open-auth" class="rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-white hover:border-brand/60 transition">ログイン</button>
+          <div id="user-chip" class="hidden items-center gap-2 rounded-full border border-brand/30 bg-brand/10 px-3 py-1 text-xs font-semibold text-brand">
+            <span id="user-email"></span>
+            <button id="logout-btn" class="rounded-full bg-brand/20 px-2 py-1 text-brand hover:text-white transition">ログアウト</button>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 pt-10 pb-24 md:px-6">
+    <section id="hero" class="grid gap-10 md:grid-cols-2 md:items-center">
+      <div class="space-y-4" data-animate>
+        <p class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-brand">電車でめぐる、あなただけの日本</p>
+        <h1 class="text-3xl font-bold leading-tight text-white md:text-4xl">日本の電車旅を、1つのチャットで。</h1>
+        <p class="text-lg text-slate-300 leading-relaxed">出発地、行きたいエリア、日数や予算を伝えるだけで、JR・私鉄を中心とした電車旅プランを自動生成します。</p>
+        <div class="flex flex-wrap gap-3">
+          <button data-focus-input class="rounded-full bg-gradient-to-r from-brand to-brand-deep px-5 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-brand/30 hover:shadow-brand/50 transition cta-glow">今すぐプランニングを始める</button>
+          <a href="#features" class="rounded-full border border-white/10 px-5 py-3 text-sm font-semibold text-slate-100 hover:border-brand/60 hover:text-white transition">特徴を見る</a>
+        </div>
+        <div class="flex flex-wrap gap-3 text-sm text-slate-300">
+          <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1">JR・私鉄に詳しい</span>
+          <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1">のんびりorぎっしり選べる</span>
+          <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1">ざっくり予算表示</span>
+        </div>
+      </div>
+      <div class="rounded-2xl border border-white/10 bg-white/5 p-5 shadow-2xl shadow-brand/20 backdrop-blur hover-lift" data-animate>
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-slate-300">サンプル入力</p>
+            <p class="text-lg font-semibold text-white">電車旅リクエスト</p>
+          </div>
+          <span class="rounded-full bg-brand/15 px-3 py-1 text-xs font-semibold text-brand">JR/私鉄</span>
+        </div>
+        <form id="plan-form" class="mt-4 space-y-3">
+          <label for="user-input" class="text-sm text-slate-300">旅の希望を日本語で書いてください</label>
+          <textarea id="user-input" class="h-36 w-full resize-none rounded-xl border border-white/10 bg-slate-900/60 p-3 text-sm text-white outline-none ring-2 ring-transparent focus:ring-brand/60" placeholder="例）3月に友達と3人で関西へ2泊3日。東京から新幹線で行きたい。できるだけ電車で移動して、1日は京都観光、1日は大阪でグルメ。予算は1人あたり5万円くらい。"></textarea>
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>入力例は自由に編集できます</span>
+            <span id="status-text"></span>
+          </div>
+          <button id="submit-btn" type="submit" class="w-full rounded-xl bg-gradient-to-r from-brand to-brand-deep py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-brand/30 transition hover:shadow-brand/50">AIにプランを作成してもらう</button>
+          <p class="text-xs text-slate-400">API: POST /travel/plan（本番接続可）</p>
+        </form>
+      </div>
+    </section>
+
+    <section id="results" class="mt-14 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-slate-400">生成結果</p>
+          <h2 class="text-2xl font-semibold text-white">AIが組んだ旅程</h2>
+        </div>
+        <div id="total-cost" class="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-slate-200">まだ結果がありません</div>
+      </div>
+      <div id="rail-pass-card" class="rounded-2xl border border-white/10 bg-white/5 p-4 shadow-inner shadow-black/30 hover-lift" data-animate>
+        <p class="text-sm text-slate-400">Rail Pass & 予算アドバイス</p>
+        <div class="mt-1 text-sm text-slate-200" id="rail-pass-content">旅程を生成するとおすすめのパスと費用目安が表示されます。</div>
+      </div>
+      <div id="result-list" class="grid gap-4"></div>
+      <p id="notes" class="text-sm text-slate-400"></p>
+      <div class="rounded-2xl border border-white/10 bg-white/5 p-4 space-y-3 hover-lift" data-animate>
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <div class="text-sm text-slate-300">プランを保存して共有</div>
+          <div class="flex flex-1 items-center gap-2">
+            <input id="save-title" class="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-brand" placeholder="例）京都・大阪2泊3日" />
+            <button id="save-btn" class="rounded-xl bg-gradient-to-r from-brand to-brand-deep px-4 py-2 text-sm font-semibold text-slate-950 shadow-brand/30 shadow-lg">保存する</button>
+          </div>
+        </div>
+        <div id="save-status" class="text-xs text-slate-400"></div>
+        <div id="share-link" class="hidden text-sm text-brand cursor-pointer truncate"></div>
+      </div>
+    </section>
+
+    <section id="my-trips" class="mt-16 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-slate-400">保存した旅程</p>
+          <h2 class="text-2xl font-semibold text-white">マイ旅程</h2>
+        </div>
+        <button id="refresh-trips" class="rounded-full border border-white/15 px-4 py-2 text-sm text-white hover:border-brand/60 transition">最新を取得</button>
+      </div>
+      <div id="my-trip-list" class="grid gap-3 text-sm text-slate-200" data-animate>
+        <p class="text-slate-400">ログインして「保存する」を押すと、ここに表示されます。</p>
+      </div>
+    </section>
+
+    <section id="features" class="mt-16 space-y-6">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p class="text-sm text-slate-400">なぜ電車旅専用AIプランナー？</p>
+          <h2 class="text-2xl font-semibold text-white">鉄道を軸にしたプランニング</h2>
+        </div>
+        <a href="#hero" data-focus-input class="text-sm text-brand hover:text-white transition">今すぐ試す →</a>
+      </div>
+      <div class="grid gap-4 md:grid-cols-2">
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-5 shadow-lg shadow-black/30">
+          <div class="mb-2 flex items-center gap-2 text-brand"><span class="text-xl">🚄</span><span class="text-xs uppercase tracking-wide">Point 01</span></div>
+          <h3 class="text-lg font-semibold text-white">日本の鉄道路線に特化</h3>
+          <p class="text-sm text-slate-300">新幹線・特急・在来線・私鉄を組み合わせた移動プランを提案。</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-5 shadow-lg shadow-black/30">
+          <div class="mb-2 flex items-center gap-2 text-brand"><span class="text-xl">🔄</span><span class="text-xs uppercase tracking-wide">Point 02</span></div>
+          <h3 class="text-lg font-semibold text-white">乗り換え回数を減らしたルート</h3>
+          <p class="text-sm text-slate-300">できるだけ楽なルートを優先（乗り換え少なめ、移動時間のバランスなど）。</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-5 shadow-lg shadow-black/30">
+          <div class="mb-2 flex items-center gap-2 text-brand"><span class="text-xl">🧘</span><span class="text-xs uppercase tracking-wide">Point 03</span></div>
+          <h3 class="text-lg font-semibold text-white">ゆったり or ぎっしりを選べる日程</h3>
+          <p class="text-sm text-slate-300">のんびり観光プラン／アクティブに動くプランを好みに合わせて調整。</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-5 shadow-lg shadow-black/30">
+          <div class="mb-2 flex items-center gap-2 text-brand"><span class="text-xl">💴</span><span class="text-xs uppercase tracking-wide">Point 04</span></div>
+          <h3 class="text-lg font-semibold text-white">おおよその予算も一緒に提案</h3>
+          <p class="text-sm text-slate-300">交通費＋宿泊費＋1日あたりの目安出費をざっくり表示。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" class="mt-16 space-y-6">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p class="text-sm text-slate-400">How it works</p>
+          <h2 class="text-2xl font-semibold text-white">3ステップで旅程が完成</h2>
+        </div>
+        <a href="#hero" data-focus-input class="text-sm text-brand hover:text-white transition">入力してみる</a>
+      </div>
+      <div class="grid gap-4 md:grid-cols-3">
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-5 shadow-lg shadow-black/30">
+          <div class="mb-3 inline-flex items-center gap-2 rounded-full bg-brand/15 px-3 py-1 text-xs font-semibold text-brand">Step 1</div>
+          <h3 class="text-lg font-semibold text-white">行きたいことを日本語でそのまま入力</h3>
+          <p class="text-sm text-slate-300">例：東京から北陸へ2泊3日、温泉とローカル線に乗りたい など。</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-5 shadow-lg shadow-black/30">
+          <div class="mb-3 inline-flex items-center gap-2 rounded-full bg-brand/15 px-3 py-1 text-xs font-semibold text-brand">Step 2</div>
+          <h3 class="text-lg font-semibold text-white">AIが電車中心の旅程を自動生成</h3>
+          <p class="text-sm text-slate-300">日別の移動、観光候補、ざっくり費用まで即時表示。</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-5 shadow-lg shadow-black/30">
+          <div class="mb-3 inline-flex items-center gap-2 rounded-full bg-orange-400/20 px-3 py-1 text-xs font-semibold text-orange-200">Step 3 <span class="ml-1 rounded-full bg-slate-900 px-2 py-0.5 text-[10px] uppercase">coming soon</span></div>
+          <h3 class="text-lg font-semibold text-white">気になる点をチャット形式で微調整</h3>
+          <p class="text-sm text-slate-300">細かい希望を後から相談できる機能を準備中です。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="trip-types" class="mt-16 space-y-6">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p class="text-sm text-slate-400">どんな旅に向いている？</p>
+          <h2 class="text-2xl font-semibold text-white">電車旅のタイプを選んでインスピレーション</h2>
+        </div>
+        <span class="text-sm text-slate-400">ボタンを押すとヒントが変わります</span>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <button class="trip-type-btn rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm text-white transition hover:border-brand/60" data-type="short">週末ショートトリップ（1〜2泊）</button>
+        <button class="trip-type-btn rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm text-white transition hover:border-brand/60" data-type="youth">青春18きっぷでのんびり旅</button>
+        <button class="trip-type-btn rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm text-white transition hover:border-brand/60" data-type="family">家族で温泉＆観光</button>
+        <button class="trip-type-btn rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm text-white transition hover:border-brand/60" data-type="railfan">鉄道好き向けローカル線巡り</button>
+        <button class="trip-type-btn rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm text-white transition hover:border-brand/60" data-type="business">出張ついでの1日観光</button>
+      </div>
+      <div class="rounded-2xl border border-white/10 bg-slate-900/70 p-6 text-slate-200 shadow-inner shadow-black/30" id="trip-type-text">タイプを選ぶとおすすめの入力例が表示されます。</div>
+    </section>
+
+    <section id="testimonials" class="mt-16 space-y-6">
+      <div>
+        <p class="text-sm text-slate-400">ユーザーの声</p>
+        <h2 class="text-2xl font-semibold text-white">実際に使った旅のストーリー</h2>
+      </div>
+      <div class="grid gap-4 md:grid-cols-3">
+        <article class="rounded-2xl border border-white/10 bg-white/5 p-5 shadow-lg shadow-black/30">
+          <p class="text-xs text-slate-400">30代カップル｜関西鉄道旅行</p>
+          <h3 class="mt-2 text-lg font-semibold text-white">京都・大阪2泊3日</h3>
+          <p class="mt-2 text-sm text-slate-300 leading-relaxed">乗り換えが少ない新幹線＋私鉄ルートを提案してくれて、夕方の祇園散歩まで余裕を持てました。</p>
+        </article>
+        <article class="rounded-2xl border border-white/10 bg-white/5 p-5 shadow-lg shadow-black/30">
+          <p class="text-xs text-slate-400">大学生グループ｜北陸ローカル線旅</p>
+          <h3 class="mt-2 text-lg font-semibold text-white">青春18きっぷ活用</h3>
+          <p class="mt-2 text-sm text-slate-300 leading-relaxed">金沢から富山までローカル線でのんびり。途中下車ポイントまで入ったプランが便利でした。</p>
+        </article>
+        <article class="rounded-2xl border border-white/10 bg-white/5 p-5 shadow-lg shadow-black/30">
+          <p class="text-xs text-slate-400">親子旅｜箱根＆小田急ロマンスカー</p>
+          <h3 class="mt-2 text-lg font-semibold text-white">1泊2日で温泉</h3>
+          <p class="mt-2 text-sm text-slate-300 leading-relaxed">乗車時間と観光時間のバランスがよく、子どもも疲れず楽しめました。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="faq" class="mt-16 space-y-6">
+      <div>
+        <p class="text-sm text-slate-400">よくある質問</p>
+        <h2 class="text-2xl font-semibold text-white">安心して使うために</h2>
+      </div>
+      <div class="space-y-3">
+        <details class="group rounded-2xl border border-white/10 bg-white/5 p-5 shadow-inner shadow-black/20">
+          <summary class="flex cursor-pointer list-none items-center justify-between text-base font-semibold text-white">このサービスは無料ですか？<span class="text-sm text-slate-400">▼</span></summary>
+          <p class="mt-2 text-sm text-slate-300 leading-relaxed">現在は無料のベータ版です。将来的に上位プランを提供する可能性がありますが、旅行プランの提案は基本無料のまま進める予定です。</p>
+        </details>
+        <details class="group rounded-2xl border border-white/10 bg-white/5 p-5 shadow-inner shadow-black/20">
+          <summary class="flex cursor-pointer list-none items-center justify-between text-base font-semibold text-white">実際の時刻表や料金と完全に同じですか？<span class="text-sm text-slate-400">▼</span></summary>
+          <p class="mt-2 text-sm text-slate-300 leading-relaxed">提案は目安です。正確な時刻・運賃は各鉄道会社や乗換案内で必ず確認してください。</p>
+        </details>
+        <details class="group rounded-2xl border border-white/10 bg-white/5 p-5 shadow-inner shadow-black/20">
+          <summary class="flex cursor-pointer list-none items-center justify-between text-base font-semibold text-white">新幹線や特急の指定席まで予約してくれますか？<span class="text-sm text-slate-400">▼</span></summary>
+          <p class="mt-2 text-sm text-slate-300 leading-relaxed">予約手配は行いません。プランを参考に、公式サイトや駅窓口で購入をお願いします。</p>
+        </details>
+        <details class="group rounded-2xl border border-white/10 bg-white/5 p-5 shadow-inner shadow-black/20">
+          <summary class="flex cursor-pointer list-none items-center justify-between text-base font-semibold text-white">海外から日本旅行を計画する人にも使えますか？<span class="text-sm text-slate-400">▼</span></summary>
+          <p class="mt-2 text-sm text-slate-300 leading-relaxed">はい、日本国内の電車旅ならどなたでも利用できます。英語版は今後検討中です。</p>
+        </details>
+        <details class="group rounded-2xl border border-white/10 bg-white/5 p-5 shadow-inner shadow-black/20">
+          <summary class="flex cursor-pointer list-none items-center justify-between text-base font-semibold text-white">データのプライバシーはどうなっていますか？<span class="text-sm text-slate-400">▼</span></summary>
+          <p class="mt-2 text-sm text-slate-300 leading-relaxed">入力内容はプラン生成のためにのみ使用し、第三者へ共有しません。詳しくはプライバシーポリシーをご確認ください。</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <div id="auth-modal" class="fixed inset-0 z-30 hidden items-center justify-center bg-black/50 px-4">
+    <div class="w-full max-w-sm rounded-2xl border border-white/10 bg-slate-900 p-5 shadow-2xl shadow-black/40">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-400">アカウント</p>
+          <h3 class="text-lg font-semibold text-white">ログイン / 新規登録</h3>
+        </div>
+        <button id="auth-close" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <form id="auth-form" class="mt-4 space-y-3">
+        <div>
+          <label for="auth-email" class="text-sm text-slate-300">メールアドレス</label>
+          <input id="auth-email" type="email" class="mt-1 w-full rounded-xl border border-white/10 bg-slate-800 px-3 py-2 text-sm text-white outline-none focus:border-brand" placeholder="you@example.com">
+        </div>
+        <div>
+          <label for="auth-password" class="text-sm text-slate-300">パスワード</label>
+          <input id="auth-password" type="password" class="mt-1 w-full rounded-xl border border-white/10 bg-slate-800 px-3 py-2 text-sm text-white outline-none focus:border-brand" placeholder="6文字以上">
+        </div>
+        <div id="auth-status" class="text-xs text-slate-400 h-5"></div>
+        <div class="flex gap-2">
+          <button type="button" id="login-submit" class="w-full rounded-xl bg-gradient-to-r from-brand to-brand-deep px-4 py-2 text-sm font-semibold text-slate-950 shadow-lg shadow-brand/30">ログイン</button>
+          <button type="button" id="register-submit" class="w-full rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold text-white hover:border-brand/60 transition">新規登録</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="regen-modal" class="fixed inset-0 z-30 hidden items-center justify-center bg-black/60 px-4">
+    <div class="w-full max-w-lg rounded-2xl border border-white/10 bg-slate-900 p-5 shadow-2xl shadow-black/40">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-400">部分再生成</p>
+          <h3 class="text-lg font-semibold text-white">この日の行程を調整</h3>
+        </div>
+        <button id="regen-close" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="mt-3 text-sm text-slate-300">要望を日本語で入力してください（例：もう少しゆっくり、温泉を追加）</div>
+      <textarea id="regen-input" class="mt-2 h-28 w-full rounded-xl border border-white/10 bg-slate-800 p-3 text-sm text-white outline-none focus:border-brand" placeholder="2日目はもう少しのんびりしたい。移動距離を短くして、温泉を追加してほしい。"></textarea>
+      <div id="regen-status" class="mt-2 text-xs text-slate-400 h-4"></div>
+      <div class="mt-3 flex gap-2 justify-end">
+        <button id="regen-submit" class="rounded-xl bg-gradient-to-r from-brand to-brand-deep px-4 py-2 text-sm font-semibold text-slate-950 shadow-brand/30 shadow-lg">再生成する</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="border-t border-white/5 bg-slate-950/80">
+    <div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 md:flex-row md:items-center md:justify-between md:px-6">
+      <div>
+        <p class="text-lg font-semibold text-white">TrainTrip AI</p>
+        <p class="text-sm text-slate-400">日本の電車旅を、もっと気軽に。</p>
+      </div>
+      <div class="flex flex-wrap gap-4 text-sm text-slate-300">
+        <a href="#" class="hover:text-white">利用規約</a>
+        <a href="#" class="hover:text-white">プライバシーポリシー</a>
+        <a href="mailto:hello@example.com" class="hover:text-white">お問い合わせ</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
